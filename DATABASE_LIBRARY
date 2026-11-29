@@ -1,0 +1,145 @@
+CREATE DATABASE Library_Managements;
+USE Library_Managements;
+
+
+CREATE TABLE Readers (
+    user_id INT PRIMARY KEY,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50),
+    address VARCHAR(100),
+    email VARCHAR(100) UNIQUE,
+    phone_number VARCHAR(20)
+);
+
+INSERT INTO Readers(user_id, first_name, last_name, address, email, phone_number)
+VALUES
+(201, 'Abel', 'Tesfaye', 'Addis Ababa', 'abel.t@gmail.com', '0912345678'),
+(202, 'Sara', 'Mohammed', 'Adama', 'sara.m@gmail.com', '0923456789'),
+(203, 'Daniel', 'Bekele', 'Bahir Dar', 'daniel.b@gmail.com', '0934567890');
+
+
+CREATE TABLE Authentication_System (
+    auth_id INT PRIMARY KEY,
+    user_id INT,
+    username VARCHAR(50) UNIQUE,
+    password VARCHAR(100),
+    FOREIGN KEY (user_id) REFERENCES Readers(user_id)
+);
+
+INSERT INTO Authentication_System(auth_id, user_id, username, password)
+VALUES
+(1, 201, 'john_doe', 'john123'),
+(2, 202, 'mary_k', 'mary456'),
+(3, 203, 'alex_s', 'alex789');
+
+
+CREATE TABLE Publisher(
+    publisher_id INT PRIMARY KEY,
+    publisher_name VARCHAR(100),
+    address VARCHAR(100)
+);
+
+INSERT INTO Publisher(publisher_id, publisher_name, address)
+VALUES
+(1, 'Oxford University Press', 'Oxford, UK'),
+(2, 'Addis Ababa University Press', 'Addis Ababa, Ethiopia'),
+(3, 'Pearson Education', 'London, UK');
+
+
+CREATE TABLE Books(
+    book_id INT PRIMARY KEY,
+    title VARCHAR(100),
+    author_name VARCHAR(100),
+    ISBN VARCHAR(20) UNIQUE,
+    category VARCHAR(50),
+    price DECIMAL(8,2),
+    status VARCHAR(20),
+    availability VARCHAR(20),
+    publisher_id INT,
+    FOREIGN KEY (publisher_id) REFERENCES Publisher(publisher_id)
+);
+
+INSERT INTO Books(book_id, title, author_name, ISBN, category, price, status, availability, publisher_id)
+VALUES
+(1, 'Introduction to Databases', 'Abraham Silberschatz', '9780073523323', 'Computer Science', 650.00, 'New', 'Available', 1),
+(2, 'Clean Code', 'Robert C. Martin', '9780132350884', 'Software Engineering', 720.00, 'Good', 'Borrowed', 3),
+(3, 'Fundamentals of Networking', 'James Kurose', '9780133594140', 'Networking', 580.00, 'New', 'Available', 2);
+
+
+CREATE TABLE Staff(
+    staff_id INT PRIMARY KEY,
+    name VARCHAR(100),
+    position VARCHAR(50),
+    contact VARCHAR(50)
+);
+
+INSERT INTO Staff(staff_id, name, position, contact)
+VALUES
+(21, 'Amanuel Kebede', 'Librarian', '0911223344'),
+(22, 'Hana Tesfaye', 'Assistant Librarian', '0922334455'),
+(23, 'Samuel Getachew', 'Library Manager', '0933445566');
+
+
+CREATE TABLE Reports(
+    report_id INT PRIMARY KEY,
+    issue VARCHAR(200),
+    book_no INT,
+    reporter_id INT,
+    staff_id INT,
+    FOREIGN KEY (book_no) REFERENCES Books(book_id),
+    FOREIGN KEY (staff_id) REFERENCES Staff(staff_id)
+);
+
+
+INSERT INTO Reports(report_id, issue, book_no, reporter_id, staff_id)
+VALUES
+(31, 'Book damaged', 1, 201, 21),
+(32, 'Book damaged', 2, 202, 22);
+
+CREATE TABLE Request (
+    request_id INT PRIMARY KEY,
+    user_id INT,
+    book_id INT,
+    request_date DATE,
+    status VARCHAR(20),
+    FOREIGN KEY (user_id) REFERENCES Readers(user_id),
+    FOREIGN KEY (book_id) REFERENCES Books(book_id)
+);
+
+INSERT INTO Request(request_id, user_id, book_id, request_date, status)
+VALUES
+(1, 201, 1, '2025-12-25', 'Pending'),
+(2, 202, 2, '2025-12-22', 'Approved'),
+(3, 203, 3, '2025-12-26', 'Rejected');
+
+
+SELECT * FROM Publisher;
+SELECT * FROM Authentication_System;
+SELECT * FROM Readers;
+SELECT * FROM Books;
+SELECT * FROM Staff;
+SELECT * FROM Reports;
+SELECT * FROM Request;
+
+--
+SELECT*FROM Books b
+INNER JOIN Publisher p
+ON b.publisher_id = p.publisher_id;
+
+SELECT req.request_id, r.first_name, r.last_name, b.title, req.status, req.request_date
+FROM Request req
+INNER JOIN Readers r ON req.user_id = r.user_id
+INNER JOIN Books b ON req.book_id = b.book_id;
+
+
+
+SELECT *FROM Readers r
+LEFT JOIN Request req ON r.user_id = req.user_id;
+
+SELECT r.user_id, r.first_name, r.last_name
+FROM Readers r
+FULL JOIN Authentication_System a ON r.user_id = a.user_id;
+
+SELECT r.user_id, r.first_name, r.last_name
+FROM Readers r
+LEFT JOIN Authentication_System a ON r.user_id = a.user_id;
